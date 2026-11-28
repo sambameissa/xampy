@@ -4,3 +4,4 @@ public/data/content.json
 __pycache__/
 .pytest_cache/
 *.pyc
+public/data/manuel.json

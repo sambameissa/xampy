@@ -66,6 +66,9 @@ export function interceptLinks(root: HTMLElement): void {
 export const paths = {
   home: "/",
   path: "/parcours",
+  exercises: "/exercices",
+  assessment: "/test-de-niveau",
+  manual: "/manuel",
   sandbox: "/bac-a-sable",
   settings: "/profil",
 };
@@ -75,7 +78,11 @@ export const routes = {
   home: url(paths.home),
   path: url(paths.path),
   lesson: (slug: string) => url(`/lecons/${slug}`),
+  exercises: url(paths.exercises),
   exercise: (id: string) => url(`/exercices/${id.toLowerCase()}`),
+  assessment: url(paths.assessment),
+  manual: url(paths.manual),
+  manualEntry: (id: string) => url(`/manuel/${id}`),
   sandbox: url(paths.sandbox),
   settings: url(paths.settings),
 };

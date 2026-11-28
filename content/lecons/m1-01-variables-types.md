@@ -6,7 +6,14 @@ module: 1
 ordre: 1
 minutes: 12
 resume: Stocker des valeurs, reconnaître leur type (nombre, texte, booléen, None) et calculer avec.
+avant: 
 ---
+# Pourquoi
+
+Toute donnée commence par des valeurs isolées : un prix, une quantité, un nom de ville. Avant de manipuler des tableaux de milliers de lignes, il faut savoir ranger une valeur dans une variable, reconnaître son type et calculer avec. C'est aussi là que naissent la plupart des bugs de données : un nombre lu comme du texte, une division qui tombe juste « à peu près ».
+
+# Comment ça marche
+
 Une **variable** est un nom donné à une valeur. On la crée avec `=` (une affectation) :
 
 ```python
@@ -74,3 +81,27 @@ print(f"Taux : {0.1834:.1%}")
 - `"7115" + 1` provoque une erreur : on n'additionne pas du texte et un nombre.
 - `0.1 + 0.2` ne vaut pas exactement `0.3` (représentation des décimaux) : on compare avec `round` ou une tolérance.
 - Un nom de variable ne commence pas par un chiffre et ne contient pas d'espace : `montant_total`, pas `montant total`.
+
+# Exemple guidé
+
+Une cliente achète 3 sacs de riz à 7 115 FCFA et 2 bouteilles d'huile à 1 440 FCFA, avec une remise de 5 % sur le total. Le prix du riz arrive d'un formulaire, donc en texte.
+
+```python
+prix_riz = int("7115")        # converti : le formulaire envoie du texte
+prix_huile = 1440
+brut = 3 * prix_riz + 2 * prix_huile
+remise = 0.05
+net = round(brut * (1 - remise))
+print(f"Brut : {brut:,} FCFA, net après remise : {net:,} FCFA")
+net
+```
+
+Trois réflexes : convertir l'entrée, calculer avec des variables nommées plutôt qu'avec des nombres en dur, arrondir à la fin seulement.
+
+# À retenir
+
+- `=` crée ou remplace une variable ; la dernière expression d'une cellule est affichée.
+- Les types de base : `int`, `float`, `str`, `bool`, `None` ; `type(x)` pour vérifier.
+- Une valeur lue dans un fichier ou un formulaire est du texte : `int()`, `float()` avant de calculer.
+- `/` donne toujours un décimal, `//` une division entière, `%` le reste.
+- Les f-strings fabriquent les textes : `f"{montant:,.0f} FCFA"`.

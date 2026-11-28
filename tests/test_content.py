@@ -48,7 +48,7 @@ def _blocks(md):
 
 @pytest.mark.parametrize("lecon", CONTENT["lecons"], ids=lambda l: l["id"])
 def test_exemples_de_lecon(lecon):
-    for code in _blocks(lecon["corps"]):
+    for code in _blocks("\n".join(lecon[k] for k in ("pourquoi", "explication", "exemple", "retenir"))):
         r = json.loads(rt.run(code))
         if "# erreur attendue" in code:
             assert not r["ok"], f"une erreur était attendue :\n{code}"
@@ -61,3 +61,28 @@ def test_erreurs_frequentes_refusees(exo):
     for wrong in _blocks(exo["explication"]):
         v = json.loads(rt.check(wrong, exo["solution"], json.dumps({"ordered": exo["ordonne"]})))
         assert v["status"] != "ok", f"cette erreur fréquente obtient 5/5 :\n{wrong}"
+
+
+@pytest.mark.parametrize("q", CONTENT["test"], ids=lambda q: q["id"])
+def test_question_de_niveau(q):
+    v = json.loads(rt.check(q["solution"], q["solution"], json.dumps({"ordered": q["ordonne"]})))
+    assert v["status"] == "ok", (v["diagnostics"], v["error"])
+    compile(q["depart"].replace("...", "None"), "<depart>", "exec")
+    # Le code de départ seul ne doit jamais réussir.
+    d = json.loads(rt.check(q["depart"], q["solution"], json.dumps({"ordered": q["ordonne"]})))
+    assert d["score"] == 0
+
+
+MANUEL = json.loads((ROOT / "public" / "data" / "manuel.json").read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("fiche", MANUEL["entries"], ids=lambda f: f["id"])
+def test_exemples_du_manuel(fiche):
+    blocs = _blocks(fiche["corps"])
+    assert blocs, "une fiche doit avoir au moins un exemple exécutable"
+    for code in blocs:
+        r = json.loads(rt.run(code))
+        if "# erreur attendue" in code:
+            assert not r["ok"], f"une erreur était attendue :\n{code}"
+        else:
+            assert r["ok"], f"{r['error']}\n{code}"

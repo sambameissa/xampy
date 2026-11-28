@@ -6,7 +6,14 @@ module: 2
 ordre: 6
 minutes: 20
 resume: merge pour associer deux tables sur une clé (inner, left), concat pour les empiler — et les vérifications qui évitent les doublons silencieux.
+avant: agreger
 ---
+# Pourquoi
+
+Les données d'une entreprise sont réparties en plusieurs tables : les commandes ne contiennent qu'un numéro de client, les lignes qu'un numéro de produit. Pour répondre à « quel chiffre d'affaires par ville ? », il faut les rassembler. `merge` est le `JOIN` de pandas, avec les mêmes pièges : clés en double et lignes perdues.
+
+# Comment ça marche
+
 `merge` est le `JOIN` de pandas.
 
 ```python
@@ -72,3 +79,34 @@ pd.concat([a, b], ignore_index=True)
 
 - **Une clé en double multiplie les lignes.** Si la table de droite a deux lignes pour un même client, chaque commande de ce client apparaît deux fois. `validate="many_to_one"` lève une erreur dans ce cas : c'est une bonne habitude.
 - Des clés de types différents (texte d'un côté, nombre de l'autre) ne correspondent jamais : vérifie `dtypes`.
+
+# Exemple guidé
+
+Le chiffre d'affaires des commandes payées, par ville du client.
+
+```python
+commandes = pd.read_csv("data/commandes.csv")
+clients = pd.read_csv("data/clients.csv")[["id", "ville"]].rename(columns={"id": "client_id"})
+lignes = pd.read_csv("data/lignes_commande.csv")
+
+ca = (lignes
+      .assign(montant=lambda d: d["quantite"] * d["prix_unitaire"])
+      .groupby("commande_id", as_index=False)["montant"].sum())
+payees = commandes[commandes["statut"] == "payee"].rename(columns={"id": "commande_id"})
+(payees
+ .merge(ca, on="commande_id")
+ .merge(clients, on="client_id", how="left")
+ .groupby("ville", as_index=False)["montant"].sum()
+ .sort_values("montant", ascending=False)
+ .head())
+```
+
+On agrège les lignes **avant** de joindre (une ligne par commande), on renomme les clés pour joindre avec `on=`, et `how="left"` garde les commandes d'un client sans ville.
+
+# À retenir
+
+- `a.merge(b, on="cle")` ; `left_on` / `right_on` si les noms diffèrent.
+- `how="inner"` (défaut) garde les correspondances, `"left"` toutes les lignes de gauche.
+- Renommer et ne garder que les colonnes utiles avant de joindre évite les `_x` / `_y`.
+- Une clé en double à droite multiplie les lignes : vérifier les tailles avant et après.
+- `pd.concat([a, b], ignore_index=True)` empile des tables de même forme.

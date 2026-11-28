@@ -21,8 +21,31 @@ export interface ExoProgress {
   review?: Review;
 }
 
+/** Test de niveau en cours : question affichée et code de chaque réponse. */
+export interface AssessmentAnswers {
+  index: number;
+  code: Record<string, string>;
+  startedAt: string;
+}
+
+export type LessonStatus = "maitrise" | "fragile" | "lacune";
+
+/** Résultat du dernier test de niveau. */
+export interface Profile {
+  at: string;
+  scores: Record<string, Score>;
+  /** Score sur 5 par leçon (id de leçon). */
+  lessons: Record<string, { score: number; status: LessonStatus }>;
+  global: number;
+  level: string;
+  /** Leçons à travailler, dans l'ordre du parcours. */
+  path: string[];
+}
+
 export interface AppData {
   progress: { version: 1; exos: Record<string, ExoProgress>; days: string[] };
+  answers: AssessmentAnswers | null;
+  profile: Profile | null;
   settings: { theme: Theme; editorFontSize: number };
   activity: Record<string, number>;
   sandbox: string;
@@ -50,7 +73,7 @@ export function emptyData(): AppData {
   } catch {
     /* ignore */
   }
-  return { progress: { version: 1, exos: {}, days: [] }, settings: { theme, editorFontSize: 14 }, activity: {}, sandbox: SANDBOX_START };
+  return { progress: { version: 1, exos: {}, days: [] }, answers: null, profile: null, settings: { theme, editorFontSize: 14 }, activity: {}, sandbox: SANDBOX_START };
 }
 
 export function normalizeData(raw: unknown): AppData {
@@ -59,6 +82,8 @@ export function normalizeData(raw: unknown): AppData {
   const r = raw as Partial<AppData>;
   return {
     progress: { version: 1, exos: r.progress?.exos ?? {}, days: r.progress?.days ?? [] },
+    answers: r.answers ?? null,
+    profile: r.profile ?? null,
     settings: { ...b.settings, ...(r.settings ?? {}) },
     activity: r.activity ?? {},
     sandbox: typeof r.sandbox === "string" ? r.sandbox : b.sandbox,

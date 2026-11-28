@@ -1,29 +1,48 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useState } from "preact/hooks";
-import { FileCode2, House, Map, Menu, Settings, WifiOff, X } from "lucide-preact";
+import { BookMarked, FileCode2, Gauge, House, ListChecks, Map, Menu, Search, Settings, WifiOff, X } from "lucide-preact";
 
 import { useSession } from "../data/store.js";
+import { AssessmentPage } from "../pages/assessment.js";
 import { DashboardPage } from "../pages/dashboard.js";
+import { ExercisesPage } from "../pages/exercises.js";
+import { ManualEntryPage, ManualIndexPage } from "../pages/manual.js";
 import { LessonPage } from "../pages/lesson.js";
 import { PathPage } from "../pages/path.js";
 import { SandboxPage } from "../pages/sandbox.js";
 import { SettingsPage } from "../pages/settings.js";
 import { WelcomePage } from "../pages/welcome.js";
 import { WorkspacePage } from "../pages/workspace.js";
-import { ConfirmHost, Empty, LinkButton, ToastHost } from "../ui/kit.js";
+import { ConfirmHost, Empty, Kbd, LinkButton, ToastHost } from "../ui/kit.js";
 import { useCatalog } from "./context.js";
 import { useOnline } from "./offline.js";
+import { Palette } from "./palette.js";
 import { asset, paths, routes, useLocation } from "./router.js";
 
 const NAV = [
   { href: routes.home, label: "Accueil", icon: House, match: (p: string) => p === "/" },
-  { href: routes.path, label: "Parcours", icon: Map, match: (p: string) => p === paths.path || p.startsWith("/lecons") || p.startsWith("/exercices") },
+  { href: routes.path, label: "Parcours", icon: Map, match: (p: string) => p === paths.path || p.startsWith("/lecons") },
+  { href: routes.exercises, label: "Exercices", icon: ListChecks, match: (p: string) => p.startsWith(paths.exercises) },
+  { href: routes.assessment, label: "Test de niveau", icon: Gauge, match: (p: string) => p.startsWith(paths.assessment) },
   { href: routes.sandbox, label: "Bac à sable", icon: FileCode2, match: (p: string) => p.startsWith(paths.sandbox) },
+  { href: routes.manual, label: "Manuel", icon: BookMarked, match: (p: string) => p.startsWith(paths.manual) },
 ];
 
 export function App() {
   const session = useSession();
   const loc = useLocation();
+  const [palette, setPalette] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setPalette((p) => !p);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   useEffect(() => {
     document.getElementById("main")?.scrollTo(0, 0);
@@ -39,22 +58,28 @@ export function App() {
     );
   }
 
-  const page = route(loc.path, loc.query);
+  const page = route(loc.path, loc.query, !!session.data.answers);
   return (
     <div class={`shell ${page.full ? "shell-full" : ""}`}>
-      <Sidebar path={loc.path} />
+      <Sidebar path={loc.path} onSearch={() => setPalette(true)} />
       <main id="main" class="main" tabIndex={-1}>
         {page.node}
       </main>
+      <Palette open={palette} onClose={() => setPalette(false)} />
       <ConfirmHost />
       <ToastHost />
     </div>
   );
 }
 
-function route(path: string, query: URLSearchParams): { node: ComponentChildren; full?: boolean } {
+function route(path: string, query: URLSearchParams, examRunning: boolean): { node: ComponentChildren; full?: boolean } {
   if (path === "/") return { node: <DashboardPage /> };
   if (path === paths.path) return { node: <PathPage /> };
+  if (path === paths.exercises) return { node: <ExercisesPage query={query} /> };
+  if (path === paths.assessment) return { node: <AssessmentPage />, full: examRunning };
+  if (path === paths.manual) return { node: <ManualIndexPage query={query} /> };
+  const ma = /^\/manuel\/([a-z0-9-]+)$/i.exec(path);
+  if (ma) return { node: <ManualEntryPage key={ma[1]} id={ma[1] as string} /> };
   if (path === paths.sandbox) return { node: <SandboxPage query={query} />, full: true };
   if (path === paths.settings) return { node: <SettingsPage /> };
   const ex = /^\/exercices\/([a-z0-9-]+)$/i.exec(path);
@@ -68,13 +93,13 @@ function NotFound() {
   return (
     <div class="page">
       <Empty title="Cette page n'existe pas" action={<LinkButton href={routes.home} variant="primary">Revenir à l'accueil</LinkButton>}>
-        Le lien est peut-être ancien. Le parcours liste toutes les leçons et tous les exercices.
+        Le lien est peut-être ancien. Utilise la recherche (Ctrl+K) pour retrouver un exercice, une leçon ou une fiche du manuel.
       </Empty>
     </div>
   );
 }
 
-function Sidebar({ path }: { path: string }) {
+function Sidebar({ path, onSearch }: { path: string; onSearch: () => void }) {
   const { learner, data } = useSession();
   const cat = useCatalog();
   const [open, setOpen] = useState(false);
@@ -95,6 +120,14 @@ function Sidebar({ path }: { path: string }) {
         </button>
       </div>
       <div class="sb-body">
+        <button type="button" class="sb-search" onClick={onSearch}>
+          <Search size={15} />
+          <span>Rechercher</span>
+          <span class="sb-kbd">
+            <Kbd>Ctrl</Kbd>
+            <Kbd>K</Kbd>
+          </span>
+        </button>
         <nav class="sb-nav" aria-label="Navigation principale">
           {NAV.map((n) => {
             const Icon = n.icon;

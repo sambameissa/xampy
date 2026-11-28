@@ -6,7 +6,14 @@ module: 2
 ordre: 8
 minutes: 25
 resume: Espaces et casse, valeurs manquantes déguisées, doublons, dates en plusieurs formats, nombres stockés en texte, JSON imbriqué — la réalité des fichiers.
+avant: dates
 ---
+# Pourquoi
+
+Les fichiers réels sont sales : espaces, casse incohérente, « N/A » au lieu de vide, doublons, dates en trois formats, nombres avec des espaces. Nettoyer prend souvent plus de temps que l'analyse elle-même, et c'est là qu'un data engineer fait la différence : chaque règle explicite, chaque résultat vérifié.
+
+# Comment ça marche
+
 Le fichier `data/clients_bruts.csv` ressemble à une vraie saisie : espaces en trop, majuscules incohérentes, villes « N/A », doublons, dates écrites de trois façons.
 
 ```python
@@ -93,3 +100,34 @@ lignes.head()
 
 - Nettoie une **copie** des données brutes, et garde le fichier d'origine intact : c'est la règle de base d'un pipeline.
 - Après nettoyage, vérifie : `info()`, `isna().sum()`, `value_counts()`. Un nettoyage non vérifié est une hypothèse.
+
+# Exemple guidé
+
+Un mini-pipeline sur l'export client brut : lire, normaliser, dédoublonner, convertir les dates, vérifier.
+
+```python
+bruts = pd.read_csv("data/clients_bruts.csv", na_values=["N/A", "inconnu", ""])
+propres = bruts.copy()
+propres["prenom"] = propres["prenom"].str.strip().str.title()
+propres["nom"] = propres["nom"].str.strip().str.upper()
+propres["ville"] = propres["ville"].str.strip().str.title()
+propres["email"] = propres["email"].str.strip().str.lower()
+propres = propres.drop_duplicates(subset="email", keep="first")
+d = propres["date_inscription"]
+propres["date_inscription"] = (pd.to_datetime(d, format="%Y-%m-%d", errors="coerce")
+                               .fillna(pd.to_datetime(d, format="%d/%m/%Y", errors="coerce"))
+                               .fillna(pd.to_datetime(d, format="%Y/%m/%d", errors="coerce")))
+print(len(bruts), "lignes brutes ->", len(propres), "clients")
+propres.isna().sum()
+```
+
+On travaille sur une copie, on dédoublonne **après** normalisation (sinon « DIOP » et « Diop » restent deux clients) et on termine par une vérification chiffrée.
+
+# À retenir
+
+- `.str.strip()`, `.str.title()`, `.str.lower()` normalisent le texte.
+- `na_values=[...]` déclare les valeurs manquantes déguisées dès la lecture.
+- `drop_duplicates(subset=…)` après normalisation ; `duplicated()` pour compter.
+- `pd.to_datetime(..., format=…, errors="coerce")` par format, combinés avec `fillna`.
+- `pd.to_numeric(..., errors="coerce")` pour des nombres stockés en texte.
+- `pd.json_normalize` aplatit un JSON imbriqué ; on vérifie toujours le résultat (`info()`, `isna().sum()`).

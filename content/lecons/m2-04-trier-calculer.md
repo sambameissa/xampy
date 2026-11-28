@@ -6,7 +6,14 @@ module: 2
 ordre: 4
 minutes: 15
 resume: sort_values, nlargest, colonnes calculées, assign, conditions vectorisées avec np.where — et pourquoi éviter les boucles sur les lignes.
+avant: filtrer
 ---
+# Pourquoi
+
+Une fois les bonnes lignes choisies, on les ordonne et on les enrichit : une marge, un montant de ligne, une tranche de prix. pandas calcule une colonne entière d'un coup, ce qui est plus court à écrire et des centaines de fois plus rapide qu'une boucle.
+
+# Comment ça marche
+
 ## Trier
 
 ```python
@@ -73,3 +80,27 @@ produits["tranche"].value_counts()
 - `sort_values` renvoie un nouveau DataFrame : `df.sort_values("prix")` seul ne change pas `df`. Écris `df = df.sort_values("prix")`.
 - Évite `for i, ligne in df.iterrows()` pour calculer : c'est des centaines de fois plus lent qu'une opération sur les colonnes.
 - `apply(fonction, axis=1)` est pratique mais lent ; réserve-le aux cas qu'aucune opération vectorisée ne couvre.
+
+# Exemple guidé
+
+Le top 5 des produits par taux de marge, avec une gamme « haut » ou « standard ».
+
+```python
+import numpy as np
+
+produits = pd.read_csv("data/produits.csv")
+produits["marge"] = produits["prix"] - produits["cout"]
+produits["taux_marge"] = (produits["marge"] / produits["prix"] * 100).round(1)
+produits["gamme"] = np.where(produits["prix"] >= 5000, "haut", "standard")
+produits.nlargest(5, "taux_marge")[["nom", "prix", "taux_marge", "gamme"]]
+```
+
+Chaque nouvelle colonne s'appuie sur les précédentes ; `nlargest` combine le tri et la limite.
+
+# À retenir
+
+- `sort_values("col", ascending=False)` ; plusieurs critères avec des listes.
+- `nlargest(n, "col")` / `nsmallest` pour un « top n ».
+- `df["nouvelle"] = calcul sur des colonnes` : calcul vectorisé sur toutes les lignes.
+- `assign(...)` crée des colonnes sans modifier l'original et s'enchaîne bien.
+- `np.where(condition, a, b)` et `pd.cut` pour des colonnes conditionnelles.

@@ -76,3 +76,13 @@ a.module-card:hover { border-color: var(--line-strong); }
   border-left: 3px solid var(--gold-300); color: #dfe8f1; font: 13px/1.6 var(--font-mono); white-space: pre-wrap;
 }
 .onboard-foot a { color: inherit; }
+
+/* accueil : test de niveau */
+.test-banner { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-4); margin-top: var(--sp-4); flex-wrap: wrap; }
+.test-banner h2 { display: flex; align-items: center; gap: 8px; font-size: var(--fs-lg); margin: 0 0 4px; }
+.test-banner p { margin: 0; }
+.module-card .faint svg { vertical-align: -2px; }
+
+/* manuel : équivalent SQL, affiché seulement */
+.code-sql { border-left: 3px solid var(--line-strong); }
+.rn-name { color: inherit; }

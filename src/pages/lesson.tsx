@@ -2,6 +2,7 @@ import { useEffect } from "preact/hooks";
 import { ArrowLeft, ArrowRight, Clock } from "lucide-preact";
 
 import { useCatalog } from "../app/context.js";
+import { useManual } from "../data/manual.js";
 import { routes } from "../app/router.js";
 import { lessonStats } from "../data/progress.js";
 import { useSession } from "../data/store.js";
@@ -14,6 +15,7 @@ export function LessonPage({ slug }: { slug: string }) {
   const cat = useCatalog();
   const { data } = useSession();
   const lesson = cat.lessonBySlug.get(slug);
+  const { manual } = useManual();
   useEffect(() => {
     void startPython(cat.fichiers).catch(() => undefined);
   }, []);
@@ -29,6 +31,8 @@ export function LessonPage({ slug }: { slug: string }) {
   const stats = lessonStats(cat, data, lesson.id);
   const first = stats.exos.find((e) => data.progress.exos[e.id]?.status !== "ok") ?? stats.exos[0];
   const mod = cat.modules.find((m) => m.n === lesson.module);
+  const prereq = lesson.avant.map((a) => cat.lessonBySlug.get(a)).filter((l): l is NonNullable<typeof l> => !!l);
+  const fiches = manual ? manual.entries.filter((e) => e.lecon === lesson.slug) : [];
   const code = (c: string, lang: string, key: number) =>
     lang === "python" ? (
       <RunnableCode key={key} code={c} />
@@ -50,9 +54,39 @@ export function LessonPage({ slug }: { slug: string }) {
         <h1>{lesson.titre}</h1>
         <p class="lesson-lead">{lesson.resume}</p>
         <p class="lesson-meta faint">
-          <Clock size={14} /> {lesson.minutes} min · chaque exemple s'exécute seul, sur une copie des données
+          <Clock size={14} /> {lesson.minutes} min
+          {prereq.length > 0 && (
+            <>
+              <span class="sep" />
+              Avant :{" "}
+              {prereq.map((p, k) => (
+                <span key={p.id}>
+                  {k > 0 && ", "}
+                  <a href={routes.lesson(p.slug)}>{p.titre}</a>
+                </span>
+              ))}
+            </>
+          )}
         </p>
-        <Markdown text={lesson.corps} renderCode={code} class="manual-body" />
+
+        <section class="lesson-section">
+          <h2>Pourquoi</h2>
+          <Markdown text={lesson.pourquoi} renderCode={code} />
+        </section>
+        <section class="lesson-section">
+          <h2>Comment ça marche</h2>
+          <p class="faint small">Chaque exemple s'exécute seul, sur une copie des fichiers de data/.</p>
+          <Markdown text={lesson.explication} renderCode={code} class="manual-body" />
+        </section>
+        <section class="lesson-section">
+          <h2>Exemple guidé</h2>
+          <Markdown text={lesson.exemple} renderCode={code} />
+        </section>
+        <section class="lesson-recap" aria-label="À retenir">
+          <h2>À retenir</h2>
+          <Markdown text={lesson.retenir} />
+        </section>
+
         <nav class="lesson-pager" aria-label="Leçons">
           {prev ? (
             <a href={routes.lesson(prev.slug)} class="pager-link">
@@ -77,6 +111,18 @@ export function LessonPage({ slug }: { slug: string }) {
         </nav>
       </article>
       <aside class="lesson-aside">
+        {fiches.length > 0 && (
+          <div class="panel">
+            <h2 class="panel-title">Dans le manuel</h2>
+            <ul class="manual-see">
+              {fiches.map((f) => (
+                <li key={f.id}>
+                  <a href={routes.manualEntry(f.id)}>{f.titre}</a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <div class="panel">
           <h2 class="panel-title">Pratiquer</h2>
           <p class="faint small num">

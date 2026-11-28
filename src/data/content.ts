@@ -15,7 +15,12 @@ export interface Lesson {
   ordre: number;
   minutes: number;
   resume: string;
-  corps: string;
+  /** Slugs des leçons à lire avant. */
+  avant: string[];
+  pourquoi: string;
+  explication: string;
+  exemple: string;
+  retenir: string;
 }
 
 export interface Exercise {
@@ -35,6 +40,8 @@ export interface Catalog {
   modules: Module[];
   lecons: Lesson[];
   exercices: Exercise[];
+  /** Questions du test de niveau (même format qu'un exercice). */
+  test: Exercise[];
   fichiers: string[];
   /** Exercices dans l'ordre du parcours. */
   ordered: Exercise[];

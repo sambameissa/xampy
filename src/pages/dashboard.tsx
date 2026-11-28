@@ -1,4 +1,4 @@
-import { ArrowRight, BookOpen, RotateCcw } from "lucide-preact";
+import { ArrowRight, BookMarked, BookOpen, Gauge, RotateCcw } from "lucide-preact";
 
 import { useCatalog } from "../app/context.js";
 import { routes } from "../app/router.js";
@@ -80,6 +80,33 @@ export function DashboardPage() {
         </section>
       )}
 
+      {!data.profile && !data.answers && (
+        <section class="panel test-banner">
+          <div>
+            <h2>
+              <Gauge size={17} /> Tu connais déjà un peu Python ?
+            </h2>
+            <p class="muted small">Le test de niveau ({cat.test.length} questions) mesure chaque leçon et te dit par où commencer.</p>
+          </div>
+          <LinkButton href={routes.assessment} icon={<ArrowRight size={16} />}>
+            Passer le test
+          </LinkButton>
+        </section>
+      )}
+      {data.answers && (
+        <section class="panel test-banner">
+          <div>
+            <h2>
+              <Gauge size={17} /> Test de niveau en cours
+            </h2>
+            <p class="muted small">Tes réponses sont enregistrées : reprends où tu t'étais arrêté.</p>
+          </div>
+          <LinkButton href={routes.assessment} variant="primary" icon={<ArrowRight size={16} />}>
+            Reprendre le test
+          </LinkButton>
+        </section>
+      )}
+
       <section class="module-cards">
         {cat.modules.map((m) => {
           const ls = cat.lecons.filter((l) => l.module === m.n);
@@ -98,6 +125,13 @@ export function DashboardPage() {
             </a>
           );
         })}
+        <a class="panel module-card" href={routes.manual}>
+          <span class="faint small">
+            <BookMarked size={13} /> Référence
+          </span>
+          <h2>Manuel Python et pandas</h2>
+          <p class="muted small">Une fiche par fonction ou méthode : syntaxe, exemples à exécuter, pièges et équivalent SQL.</p>
+        </a>
         <div class="panel module-card module-soon">
           <span class="faint small">Bientôt</span>
           <h2>Polars, DuckDB, Parquet, qualité des données, projet ETL</h2>
