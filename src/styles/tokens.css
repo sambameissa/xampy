@@ -1,0 +1,117 @@
+/*
+ * XamSQL Studio — jetons de design.
+ * Marine = l'outil (chrome, actions principales). Or = la maîtrise, et seulement elle
+ * (notions acquises, exercices réussis, progression). Vert/ambre/rouge = verdicts.
+ */
+:root {
+  --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Code", Consolas, monospace;
+
+  /* échelle typographique (base 14 px — densité d'un outil de travail) */
+  --fs-xs: 12px;
+  --fs-sm: 13px;
+  --fs-md: 14px;
+  --fs-lg: 16px;
+  --fs-xl: 20px;
+  --fs-2xl: 26px;
+  --fs-3xl: 34px;
+
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 10px;
+
+  --sidebar-w: 232px;
+  --topbar-h: 52px;
+  --ease: cubic-bezier(.2, .7, .2, 1);
+
+  /* marque */
+  --navy-950: #08182a;
+  --navy-900: #10243a;
+  --navy-800: #1a3350;
+  --navy-600: #3a5779;
+  --gold-500: #c9a227;
+  --gold-300: #e3c868;
+  --gold-100: #f7eed1;
+  --gold-ink: #7a600d;
+}
+
+:root,
+[data-theme="light"] {
+  --bg: #f2f4f7;
+  --surface: #ffffff;
+  --surface-2: #f7f8fa;
+  --surface-sunk: #eceff3;
+  --line: #dbe1e8;
+  --line-strong: #c3ccd6;
+  --text: #13202d;
+  --text-2: #4d5b69;
+  --text-3: #7a8796;
+  --accent: var(--navy-900);
+  --accent-hover: var(--navy-800);
+  --accent-text: #ffffff;
+  --focus: #2f6fd0;
+  --mastery: var(--gold-500);
+  --mastery-soft: var(--gold-100);
+  --mastery-ink: var(--gold-ink);
+  --ok: #12795a;
+  --ok-soft: #e2f3ec;
+  --partial: #9c5a00;
+  --partial-soft: #fbefd8;
+  --ko: #b42318;
+  --ko-soft: #fce8e6;
+  --info-soft: #e7eef8;
+  --code-bg: #f6f8fb;
+  --grid-head: #eef1f5;
+  --sidebar-bg: var(--navy-950);
+  --sidebar-text: #c8d3df;
+  --sidebar-muted: #7f93a8;
+  --sidebar-active: #ffffff;
+  --sidebar-hover: rgba(255, 255, 255, .06);
+  --overlay: rgba(8, 24, 42, .45);
+  --shadow-pop: 0 12px 32px rgba(8, 24, 42, .18), 0 2px 6px rgba(8, 24, 42, .08);
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --bg: #0b1622;
+  --surface: #101e2c;
+  --surface-2: #142536;
+  --surface-sunk: #0d1a27;
+  --line: #213447;
+  --line-strong: #2f4760;
+  --text: #e4ebf2;
+  --text-2: #a4b3c2;
+  --text-3: #74879a;
+  --accent: #e3c868;
+  --accent-hover: #f0d888;
+  --accent-text: #10243a;
+  --focus: #7fb0ff;
+  --mastery: #d9b440;
+  --mastery-soft: #3a3115;
+  --mastery-ink: #ecd27a;
+  --ok: #4cc79b;
+  --ok-soft: #10342a;
+  --partial: #f0b155;
+  --partial-soft: #3a2a0f;
+  --ko: #ff8a7f;
+  --ko-soft: #3d1a18;
+  --info-soft: #17304a;
+  --code-bg: #0d1a27;
+  --grid-head: #16283a;
+  --sidebar-bg: #06111d;
+  --sidebar-text: #b9c7d5;
+  --sidebar-muted: #6d8296;
+  --sidebar-active: #ffffff;
+  --sidebar-hover: rgba(255, 255, 255, .05);
+  --overlay: rgba(0, 0, 0, .55);
+  --shadow-pop: 0 12px 32px rgba(0, 0, 0, .45);
+  color-scheme: dark;
+}

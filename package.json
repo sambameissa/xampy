@@ -1,0 +1,33 @@
+{
+  "name": "xampy",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "XamPy — apprendre Python et pandas pour la donnée, en français, dans le navigateur.",
+  "scripts": {
+    "data": "python3 scripts/make-data.py ../xamsql/apps/studio/public/data/boutique.sqlite",
+    "build:content": "node scripts/build-content.mjs",
+    "dev": "node scripts/build-content.mjs && vite",
+    "build": "node scripts/build-content.mjs && tsc --noEmit -p tsconfig.json && vite build",
+    "build:pages": "node scripts/build-pages.mjs",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node scripts/build-content.mjs && python3 -m pytest tests -q"
+  },
+  "dependencies": {
+    "@codemirror/autocomplete": "^6.18.0",
+    "@codemirror/commands": "^6.7.0",
+    "@codemirror/lang-python": "^6.1.6",
+    "@codemirror/language": "^6.10.0",
+    "@codemirror/state": "^6.4.0",
+    "@codemirror/view": "^6.34.0",
+    "@fontsource/ibm-plex-mono": "^5.1.0",
+    "@fontsource/ibm-plex-sans": "^5.1.0",
+    "@lezer/highlight": "^1.2.0",
+    "lucide-preact": "^0.460.0",
+    "preact": "^10.24.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "vite": "^6.0.0"
+  }
+}

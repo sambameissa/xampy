@@ -1,0 +1,140 @@
+import type { ComponentChildren } from "preact";
+import { useEffect, useState } from "preact/hooks";
+import { FileCode2, House, Map, Menu, Settings, WifiOff, X } from "lucide-preact";
+
+import { useSession } from "../data/store.js";
+import { DashboardPage } from "../pages/dashboard.js";
+import { LessonPage } from "../pages/lesson.js";
+import { PathPage } from "../pages/path.js";
+import { SandboxPage } from "../pages/sandbox.js";
+import { SettingsPage } from "../pages/settings.js";
+import { WelcomePage } from "../pages/welcome.js";
+import { WorkspacePage } from "../pages/workspace.js";
+import { ConfirmHost, Empty, LinkButton, ToastHost } from "../ui/kit.js";
+import { useCatalog } from "./context.js";
+import { useOnline } from "./offline.js";
+import { asset, paths, routes, useLocation } from "./router.js";
+
+const NAV = [
+  { href: routes.home, label: "Accueil", icon: House, match: (p: string) => p === "/" },
+  { href: routes.path, label: "Parcours", icon: Map, match: (p: string) => p === paths.path || p.startsWith("/lecons") || p.startsWith("/exercices") },
+  { href: routes.sandbox, label: "Bac à sable", icon: FileCode2, match: (p: string) => p.startsWith(paths.sandbox) },
+];
+
+export function App() {
+  const session = useSession();
+  const loc = useLocation();
+
+  useEffect(() => {
+    document.getElementById("main")?.scrollTo(0, 0);
+  }, [loc.path]);
+
+  if (!session.learner) {
+    return (
+      <>
+        <WelcomePage />
+        <ConfirmHost />
+        <ToastHost />
+      </>
+    );
+  }
+
+  const page = route(loc.path, loc.query);
+  return (
+    <div class={`shell ${page.full ? "shell-full" : ""}`}>
+      <Sidebar path={loc.path} />
+      <main id="main" class="main" tabIndex={-1}>
+        {page.node}
+      </main>
+      <ConfirmHost />
+      <ToastHost />
+    </div>
+  );
+}
+
+function route(path: string, query: URLSearchParams): { node: ComponentChildren; full?: boolean } {
+  if (path === "/") return { node: <DashboardPage /> };
+  if (path === paths.path) return { node: <PathPage /> };
+  if (path === paths.sandbox) return { node: <SandboxPage query={query} />, full: true };
+  if (path === paths.settings) return { node: <SettingsPage /> };
+  const ex = /^\/exercices\/([a-z0-9-]+)$/i.exec(path);
+  if (ex) return { node: <WorkspacePage key={ex[1]} id={ex[1] as string} revision={query.get("revision") === "1"} />, full: true };
+  const le = /^\/lecons\/([a-z0-9-]+)$/i.exec(path);
+  if (le) return { node: <LessonPage key={le[1]} slug={le[1] as string} /> };
+  return { node: <NotFound /> };
+}
+
+function NotFound() {
+  return (
+    <div class="page">
+      <Empty title="Cette page n'existe pas" action={<LinkButton href={routes.home} variant="primary">Revenir à l'accueil</LinkButton>}>
+        Le lien est peut-être ancien. Le parcours liste toutes les leçons et tous les exercices.
+      </Empty>
+    </div>
+  );
+}
+
+function Sidebar({ path }: { path: string }) {
+  const { learner, data } = useSession();
+  const cat = useCatalog();
+  const [open, setOpen] = useState(false);
+  const online = useOnline();
+  useEffect(() => setOpen(false), [path]);
+  const done = Object.values(data.progress.exos).filter((e) => e.status === "ok").length;
+  const total = cat.exercices.length;
+
+  return (
+    <aside class={`sidebar ${open ? "is-open" : ""}`}>
+      <div class="sb-top">
+        <a class="brand" href={routes.home}>
+          <img src={asset("/icon.svg")} alt="" width={26} height={26} />
+          <span>XamPy</span>
+        </a>
+        <button class="sb-menu" type="button" aria-label={open ? "Fermer le menu" : "Ouvrir le menu"} aria-expanded={open} onClick={() => setOpen(!open)}>
+          {open ? <X size={20} /> : <Menu size={20} />}
+        </button>
+      </div>
+      <div class="sb-body">
+        <nav class="sb-nav" aria-label="Navigation principale">
+          {NAV.map((n) => {
+            const Icon = n.icon;
+            return (
+              <a key={n.href} href={n.href} class="sb-link" aria-current={n.match(path) ? "page" : undefined}>
+                <Icon size={17} />
+                <span>{n.label}</span>
+              </a>
+            );
+          })}
+        </nav>
+        <div class="sb-foot">
+          {!online && (
+            <p class="sb-offline" role="status">
+              <WifiOff size={14} /> Hors ligne : Python fonctionne s'il a déjà été chargé une fois.
+            </p>
+          )}
+          <div class="sb-progress">
+            <div class="sb-progress-row">
+              <span>Exercices réussis</span>
+              <span class="num">
+                {done}/{total}
+              </span>
+            </div>
+            <div class="meter meter-mastery meter-thin">
+              <div style={{ width: `${Math.round((done / total) * 100)}%` }} />
+            </div>
+          </div>
+          <a href={routes.settings} class="sb-learner" aria-current={path === paths.settings ? "page" : undefined}>
+            <span class="avatar" aria-hidden="true">
+              {(learner?.name.trim()[0] ?? "?").toUpperCase()}
+            </span>
+            <span class="sb-learner-text">
+              <span class="sb-learner-name">{learner?.name}</span>
+              <span class="sb-save">Enregistré dans ce navigateur</span>
+            </span>
+            <Settings size={16} class="sb-learner-gear" />
+          </a>
+        </div>
+      </div>
+    </aside>
+  );
+}
