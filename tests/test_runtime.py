@@ -90,3 +90,11 @@ def test_arrondi_et_tolerance():
 def test_resultat_none():
     v = rt.compare(None, [1, 2])
     assert "None" in v["diagnostics"][0]["message"]
+
+
+def test_keyerror_liste_de_colonnes():
+    import json as _json
+    import xampy_runtime as rt
+    out = _json.loads(rt.run('df = pd.DataFrame({"nom": ["a"], "prix": [1]})\ndf[["nom", "prixx"]]'))
+    assert "« prixx » n'existe pas" in out["error"]["message"]
+    assert "« prix »" in out["error"]["hint"]

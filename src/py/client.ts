@@ -71,6 +71,8 @@ function restart(): void {
   for (const p of pending.values()) p.reject(new Error("Le moteur Python a été relancé."));
   pending.clear();
   setState({ status: "idle", step: "" });
+  // Relance aussitôt, pour que le prochain essai n'attende pas le chargement.
+  void startPython().catch(() => undefined);
 }
 
 /** Démarre Python (une seule fois) ; à appeler dès l'ouverture d'une page qui exécute du code. */

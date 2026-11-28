@@ -253,7 +253,13 @@ def explain_error(e: BaseException, ns: dict, code: str = "") -> dict:
         key = e.args[0] if e.args else None
         frames = _frames(ns)
         cols = [str(c) for _, df in frames for c in df.columns]
-        if isinstance(key, str) and frames:
+        missing = re.fullmatch(r"\[(.*)\] not in index", key) if isinstance(key, str) else None
+        if missing and frames:
+            names = re.findall(r"'([^']*)'", missing.group(1)) or [missing.group(1)]
+            msg = ("La colonne « " + names[0] + " » n'existe pas.") if len(names) == 1 else ("Les colonnes " + ", ".join(f"« {n} »" for n in names) + " n'existent pas.")
+            fixes = [f"« {n} » → « {near} »" for n in names if (near := _closest(n, cols))]
+            hint = ("Tu voulais peut-être dire : " + ", ".join(fixes) + ".") if fixes else f"Colonnes disponibles : {', '.join(dict.fromkeys(cols))[:300]}."
+        elif isinstance(key, str) and frames:
             msg = f"La colonne (ou clé) « {key} » n'existe pas."
             near = _closest(key, cols)
             if near:
