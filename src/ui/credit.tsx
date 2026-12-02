@@ -10,7 +10,7 @@ export function Credit({ app, tone = "page" }: { app: string; tone?: "page" | "d
         <a href={SITE} rel="author">
           Meissa Ndione Samba
         </a>
-        , consultant Data &amp; BI à Lausanne.
+        , consultant Data &amp; BI à Lausanne. <span class="credit-note">Mesure d'audience anonyme, sans cookies.</span>
       </p>
       <a class="credit-in" href={LINKEDIN} target="_blank" rel="noopener me">
         <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">

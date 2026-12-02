@@ -671,3 +671,4 @@ body.resizing { user-select: none; cursor: col-resize; }
 .credit-dark .credit-in { color: #e6edf4; border-color: rgba(255,255,255,.18); }
 .credit-dark .credit-in:hover { border-color: rgba(255,255,255,.4); }
 @media (max-width: 640px) { .credit-page { padding: var(--sp-4); } }
+.credit-note { opacity: .8; }

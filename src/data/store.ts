@@ -2,6 +2,7 @@
  * Progression de l'apprenant, gardée dans le navigateur (écriture immédiate).
  * Export / import JSON comme sauvegarde.
  */
+import { trackEvent } from "../app/analytics.js";
 import { useEffect, useState } from "preact/hooks";
 
 import { nextReview, type Review } from "./review.js";
@@ -165,6 +166,7 @@ export function recordAttempt(exoId: string, score: Score, code: string): ExoPro
     const best = Math.max(prev.best, score) as Score;
     const now = new Date().toISOString();
     const review = nextReview(d.progress.exos[exoId], score, today());
+    if (score === 1 && !prev.solvedAt) trackEvent("xampy/exercice-reussi", "XamPy : exercice réussi");
     result = {
       ...prev,
       status: best === 1 ? "ok" : best === 0.5 ? "partial" : "todo",

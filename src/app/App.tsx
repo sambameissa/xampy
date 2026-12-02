@@ -19,6 +19,7 @@ import { useCatalog } from "./context.js";
 import { useOnline } from "./offline.js";
 import { Palette } from "./palette.js";
 import { asset, paths, routes, useLocation } from "./router.js";
+import { startAnalytics, trackPage } from "./analytics.js";
 
 const NAV = [
   { href: routes.home, label: "Accueil", icon: House, match: (p: string) => p === "/" },
@@ -32,6 +33,8 @@ const NAV = [
 export function App() {
   const session = useSession();
   const loc = useLocation();
+  useEffect(() => startAnalytics(), []);
+  useEffect(() => trackPage(location.pathname), [loc.path]);
   const [palette, setPalette] = useState(false);
 
   useEffect(() => {

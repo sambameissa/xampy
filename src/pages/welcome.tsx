@@ -5,6 +5,7 @@ import { useCatalog } from "../app/context.js";
 import { start } from "../data/store.js";
 import { Button } from "../ui/kit.js";
 import { Credit } from "../ui/credit.js";
+import { trackEvent } from "../app/analytics.js";
 
 export function WelcomePage() {
   const cat = useCatalog();
@@ -38,7 +39,10 @@ ventes.groupby("moyen")["montant"].sum()`}
             class="learner-new"
             onSubmit={(e) => {
               e.preventDefault();
-              if (name.trim()) start(name.trim());
+              if (name.trim()) {
+                trackEvent("xampy/profil-cree", "XamPy : profil créé");
+                start(name.trim());
+              }
             }}
           >
             <label for="new-name">Ton prénom ou un pseudo</label>
