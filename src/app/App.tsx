@@ -14,6 +14,7 @@ import { SettingsPage } from "../pages/settings.js";
 import { WelcomePage } from "../pages/welcome.js";
 import { WorkspacePage } from "../pages/workspace.js";
 import { ConfirmHost, Empty, Kbd, LinkButton, ToastHost } from "../ui/kit.js";
+import { Credit } from "../ui/credit.js";
 import { useCatalog } from "./context.js";
 import { useOnline } from "./offline.js";
 import { Palette } from "./palette.js";
@@ -64,6 +65,7 @@ export function App() {
       <Sidebar path={loc.path} onSearch={() => setPalette(true)} />
       <main id="main" class="main" tabIndex={-1}>
         {page.node}
+        {!page.full && <Credit app="XamPy" />}
       </main>
       <Palette open={palette} onClose={() => setPalette(false)} />
       <ConfirmHost />

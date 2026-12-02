@@ -655,3 +655,19 @@ body.resizing { user-select: none; cursor: col-resize; }
 .sql-error-hint { color: var(--text-2); }
 .sql-error-raw { margin-top: 4px; font-family: var(--font-mono); font-size: var(--fs-xs); word-break: break-word; }
 .sb-offline { display: flex; align-items: center; gap: 6px; font-size: var(--fs-xs); color: var(--sidebar-text, #c8d3e0); background: rgba(255, 255, 255, 0.06); border-radius: var(--r-sm); padding: 6px 8px; margin-bottom: var(--sp-3); }
+
+/* Signature de l'auteur */
+.credit { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-4); font-size: var(--fs-sm); }
+.credit p { margin: 0; }
+.credit a { color: inherit; }
+.credit-page { max-width: 1120px; margin: 0 auto; padding: var(--sp-5) var(--sp-6) var(--sp-6); border-top: 1px solid var(--line); color: var(--text-3); }
+.credit-page p a { color: var(--text-2); text-underline-offset: 3px; }
+.credit-in { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; font-weight: 500; white-space: nowrap; }
+.credit-page .credit-in { color: var(--text); background: var(--surface); }
+.credit-page .credit-in svg { color: #0a66c2; }
+.credit-in:hover { border-color: var(--text-3); }
+.credit-dark { color: #7f93a8; padding-top: var(--sp-4); border-top: 1px solid rgba(255,255,255,.1); }
+.credit-dark p a { color: #d5dee8; text-underline-offset: 3px; }
+.credit-dark .credit-in { color: #e6edf4; border-color: rgba(255,255,255,.18); }
+.credit-dark .credit-in:hover { border-color: rgba(255,255,255,.4); }
+@media (max-width: 640px) { .credit-page { padding: var(--sp-4); } }

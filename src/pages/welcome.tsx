@@ -4,6 +4,7 @@ import { asset } from "../app/router.js";
 import { useCatalog } from "../app/context.js";
 import { start } from "../data/store.js";
 import { Button } from "../ui/kit.js";
+import { Credit } from "../ui/credit.js";
 
 export function WelcomePage() {
   const cat = useCatalog();
@@ -27,6 +28,7 @@ ventes.groupby("moyen")["montant"].sum()`}
           </p>
         </div>
         <p class="onboard-local">Ta progression reste dans ce navigateur. Python (Pyodide) est téléchargé une fois, au premier exercice.</p>
+        <Credit app="XamPy" tone="dark" />
       </section>
       <section class="onboard-panel">
         <div class="onboard-inner">
